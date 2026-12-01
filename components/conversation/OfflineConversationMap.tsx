@@ -62,7 +62,7 @@ export default function OfflineConversationMap({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    isFetching,
+    isLoading,
   } = useInfiniteSearchOfflineConversations({
     input: submitKeyword,
     resolution: resolution,
@@ -317,7 +317,7 @@ export default function OfflineConversationMap({
           <View style={styles.container}>
             <OfflineConversationDetail id={detailId} sheet={sheet}/>
           </View>
-        ) : isFetching ? (
+        ) : isLoading ? (
           <ActivityIndicator style={{ paddingVertical: 50 }} />
         ) : (
           <>
@@ -350,6 +350,9 @@ export default function OfflineConversationMap({
               contentContainerStyle={styles.contentContainer}
               onEndReached={handleEndReached}
               onEndReachedThreshold={0.5}
+              ListFooterComponent={
+                isFetchingNextPage ? <ActivityIndicator /> : null
+              }
             />
           </>
         )}

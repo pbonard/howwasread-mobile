@@ -33,7 +33,7 @@ export default function OnlineConversationList({
     hasNextPage,
     isFetchingNextPage,
     refetch,
-    isFetching,
+    isLoading,
   } = useGetInfiniteOnlineConversations(keyword);
   const { data: blockedConversations } = useGetBlockedConversations();
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -93,7 +93,7 @@ export default function OnlineConversationList({
           onCancel={() => handleSearchCancel()}
         />
       </View>
-      {isFetching ? (
+      {isLoading ? (
         <ActivityIndicator style={{ paddingVertical: 50 }} />
       ) : (
         <FlatList
@@ -124,6 +124,9 @@ export default function OnlineConversationList({
           ]}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? <ActivityIndicator /> : null
+          }
           refreshing={isRefreshing}
           onRefresh={handleRefresh}
         />
