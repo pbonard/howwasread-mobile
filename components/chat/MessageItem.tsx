@@ -2,7 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Message } from "@/types/chat";
 import { getHourMinute, getLongDate } from "@/util/time";
 import { useGetMyProfile, useGetProfile } from "@/hooks/useProfile";
-import { colors } from "@/constants";
+import { colors, storageKey, contentType } from "@/constants";
 import { useGetChatRoomInfo, useSendMessage } from "@/hooks/useChat";
 import { Image } from "expo-image";
 import VideoMessage from "@/components/chat/VideoMessage";
@@ -48,18 +48,18 @@ export default function MessageItem({
     }
   }, [fromProfile, message.fromId]);
 
-  const isMine = (myProfile?.id ?? getKVStore("myId")) === message.fromId;
+  const isMine = (myProfile?.id ?? getKVStore(storageKey.MY_ID)) === message.fromId;
   const isEvent =
-    message.contentType === "participate" ||
-    message.contentType === "create" ||
-    message.contentType === "block" ||
-    message.contentType === "unblock";
+    message.contentType === contentType.PARTICIPATE ||
+    message.contentType === contentType.CREATE ||
+    message.contentType === contentType.BLOCK ||
+    message.contentType === contentType.UNBLOCK;
 
   const handleLongPress = () => {
     showActionSheetWithOptions(
       {
         options:
-          message.fromId === (myProfile?.id ?? getKVStore("myId"))
+          message.fromId === (myProfile?.id ?? getKVStore(storageKey.MY_ID))
             ? [`Delete`, "Cancel"]
             : ["Delete", "Block, Report and Delete", "Cancel"],
         cancelButtonIndex: 2,
@@ -75,13 +75,13 @@ export default function MessageItem({
               sendMessageMutation.mutate({
                 toId: String(roomId),
                 toIdType: roomInfo.type,
-                contentType: "delete",
+                contentType: contentType.DELETE,
                 contents: [message.id],
               });
             }
             break;
           case 1:
-            if (message.fromId === (myProfile?.id ?? getKVStore("myId"))) {
+            if (message.fromId === (myProfile?.id ?? getKVStore(storageKey.MY_ID))) {
               return;
             }
             await deleteMessage(db, message.id);
@@ -91,7 +91,7 @@ export default function MessageItem({
               sendMessageMutation.mutate({
                 toId: String(roomId),
                 toIdType: roomInfo.type,
-                contentType: "delete",
+                contentType: contentType.DELETE,
                 contents: [message.id],
               });
             }
@@ -125,13 +125,13 @@ export default function MessageItem({
           <View style={styles.pillPosition}>
             <View style={styles.pill}>
               <Text style={styles.pillText}>
-                {message.contentType === "participate" &&
+                {message.contentType === contentType.PARTICIPATE &&
                   (fromProfile?.name ?? getKVStore(message.fromId)) +
                     " participates chatroom"}
-                {message.contentType === "create" && "You create chat room"}
-                {message.contentType === "block" &&
+                {message.contentType === contentType.CREATE && "You create chat room"}
+                {message.contentType === contentType.BLOCK &&
                   `You block ${roomInfo?.name ?? getKVStore(String(roomId))}`}
-                {message.contentType === "unblock" &&
+                {message.contentType === contentType.UNBLOCK &&
                   `You unblock ${roomInfo?.name ?? getKVStore(String(roomId))}`}
               </Text>
             </View>
@@ -155,9 +155,9 @@ export default function MessageItem({
                     {fromProfile?.name ?? getKVStore(message.fromId)}
                   </Text>
                 )}
-                {message.contentType === "text" ? (
+                {message.contentType === contentType.TEXT ? (
                   <Text style={styles.content}>{message.contents[0]}</Text>
-                ) : message.contentType === "image" ? (
+                ) : message.contentType === contentType.IMAGE ? (
                   message.contents.map((content, idx) => (
                     <Pressable
                       key={idx}
@@ -175,12 +175,12 @@ export default function MessageItem({
                       />
                     </Pressable>
                   ))
-                ) : message.contentType === "audio" ? (
+                ) : message.contentType === contentType.AUDIO ? (
                   <VoiceMessage
                     url={getLocalFileUri(message.contents[0])}
                     onLongPress={() => handleLongPress()}
                   />
-                ) : message.contentType === "video" ? (
+                ) : message.contentType === contentType.VIDEO ? (
                   message.contents.map((content, idx) => (
                     <VideoMessage
                       key={idx}

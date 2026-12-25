@@ -12,7 +12,7 @@ import {
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useGetChatRoomInfo } from "@/hooks/useChat";
 import MessageList from "@/components/chat/MessageList";
-import { colors } from "@/constants";
+import { colors, storageKey, roomType } from "@/constants";
 import MessageInput from "@/components/chat/MessageInput";
 import useKeyboard from "@/hooks/useKeyboard";
 import { useEffect } from "react";
@@ -30,7 +30,7 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const roomName = roomInfo?.name ?? getKVStore(String(roomId));
   const isPersonal =
-    (roomInfo?.type ?? getKVStore("type" + String(roomId))) === "personal";
+    (roomInfo?.type ?? getKVStore(storageKey.ROOM_TYPE_PREFIX + String(roomId))) === roomType.PERSONAL;
 
   useEffect(() => {
     navigation.setOptions({

@@ -14,6 +14,8 @@ export async function getRecentMessages(
 ): Promise<MessagingResponse[]> {
   const { data } = await axiosInstance.get(
     `/chat/messaging/recent?cursor=${cursor}`,
+    // it runs inside withMls, where sending and logging out wait for it
+    { timeout: 30_000 },
   );
   console.log(data);
   return data;

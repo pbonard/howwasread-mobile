@@ -4,7 +4,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useSetName } from "@/hooks/useProfile";
 import NameInput from "@/components/profile/NameInput";
-import { colors } from "@/constants";
+import { colors, storageKey } from "@/constants";
 import { useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { setKVStore } from "@/db/storage";
@@ -43,7 +43,7 @@ export default function NameScreen() {
       { name: name },
       {
         onSuccess: () => {
-          setKVStore("myName", name);
+          setKVStore(storageKey.MY_NAME, name);
           if (newcomer) {
             router.replace("/conversations");
             return;

@@ -4,7 +4,7 @@ import FixedBottomCTA from '@/components/FixedBottomCTA';
 import EmailInput from '@/components/auth/EmailInput';
 import PasswordInput from '@/components/auth/PasswordInput';
 import { useLoginWithEmail } from '@/hooks/useAuth';
-import { colors } from '@/constants';
+import { colors, storageKey } from '@/constants';
 import { Link, router } from 'expo-router';
 import { getMyProfile } from '@/api/profile';
 import { setKVStore } from '@/db/storage';
@@ -45,12 +45,12 @@ export default function LoginScreen() {
           }
           if (data.accessToken) {
             const my = await getMyProfile();
-            setKVStore('myId', my.id);
+            setKVStore(storageKey.MY_ID, my.id);
             if (!my.name) {
               router.replace('/profile/name');
               return;
             }
-            setKVStore('myName', my.name);
+            setKVStore(storageKey.MY_NAME, my.name);
             router.replace('/conversations');
           }
         },

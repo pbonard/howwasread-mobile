@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Message } from "@/types/chat";
-import { colors, queryKey } from "@/constants";
+import { colors, queryKey, storageKey, contentType, roomType } from "@/constants";
 import { router } from "expo-router";
 import { useGetChatRoomInfo, useSendMessage } from "@/hooks/useChat";
 import { useGetProfile } from "@/hooks/useProfile";
@@ -29,7 +29,7 @@ export default function ChatPreviewItem({
   useEffect(() => {
     if (roomInfo) {
       setKVStore(preview.roomId, roomInfo.name);
-      setKVStore("type" + preview.roomId, roomInfo.type);
+      setKVStore(storageKey.ROOM_TYPE_PREFIX + preview.roomId, roomInfo.type);
     }
     if (fromProfile) {
       setKVStore(preview.fromId, fromProfile.name);
@@ -40,13 +40,13 @@ export default function ChatPreviewItem({
     if (!roomInfo || !fromProfile) {
       return;
     }
-    const roomType = roomInfo.type;
+    const type = roomInfo.type;
     const freshBlockcheck = await checkBlock(preview.roomId);
     showActionSheetWithOptions(
       {
         options:
-          roomType === "personal" &&
-          preview.roomId !== getKVStore("myId") &&
+          type === roomType.PERSONAL &&
+          preview.roomId !== getKVStore(storageKey.MY_ID) &&
           freshBlockcheck
             ? [
                 "Delete",
@@ -55,8 +55,8 @@ export default function ChatPreviewItem({
                 "Cancel",
               ]
             : [`Quit`, "Cancel"],
-        destructiveButtonIndex: roomType === "personal" ? [0, 1] : 0,
-        cancelButtonIndex: roomType === "personal" ? 3 : 2,
+        destructiveButtonIndex: type === roomType.PERSONAL ? [0, 1] : 0,
+        cancelButtonIndex: type === roomType.PERSONAL ? 3 : 2,
       },
       async (selectedIndex?: number) => {
         console.log(selectedIndex);
@@ -64,9 +64,9 @@ export default function ChatPreviewItem({
           case 0:
             sendMessageMutation.mutate(
               {
-                toIdType: roomType,
+                toIdType: type,
                 toId: preview.roomId,
-                contentType: "quit",
+                contentType: contentType.QUIT,
                 contents: [],
               },
               {
@@ -77,7 +77,7 @@ export default function ChatPreviewItem({
             );
             break;
           case 1:
-            if (roomType === "group" || preview.roomId === getKVStore("myId")) {
+            if (type === roomType.GROUP || preview.roomId === getKVStore(storageKey.MY_ID)) {
               return;
             }
             // the server blocks them too
@@ -94,12 +94,12 @@ export default function ChatPreviewItem({
             });
             break;
           case 2:
-            roomType === "personal" &&
-              preview.roomId !== getKVStore("myId") &&
+            type === roomType.PERSONAL &&
+              preview.roomId !== getKVStore(storageKey.MY_ID) &&
               sendMessageMutation.mutate({
-                toIdType: roomType,
+                toIdType: type,
                 toId: preview.roomId,
-                contentType: freshBlockcheck.didBlock ? "unblock" : "block",
+                contentType: freshBlockcheck.didBlock ? contentType.UNBLOCK : contentType.BLOCK,
                 contents: [],
               });
             await queryClient.invalidateQueries({
@@ -141,10 +141,10 @@ export default function ChatPreviewItem({
         </Text>
         <Text style={styles.messagePreview} numberOfLines={1}>
           {preview.fromId === preview.roomId ||
-          preview.fromId === getKVStore("myId")
+          preview.fromId === getKVStore(storageKey.MY_ID)
             ? ""
             : `${fromProfile?.name ?? getKVStore(preview.fromId)}: `}
-          {preview.contentType === "text"
+          {preview.contentType === contentType.TEXT
             ? preview.contents[0]
             : "(" + preview.contentType + ")"}
         </Text>

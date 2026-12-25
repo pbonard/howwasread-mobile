@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { FormProvider, useForm } from "react-hook-form";
 import PasswordInput from "@/components/auth/PasswordInput";
 import PasswordConfirmInput from "@/components/auth/PasswordConfirmInput";
-import { colors } from "@/constants";
+import { colors, storageKey } from "@/constants";
 import { router } from "expo-router";
 import CustomButton from "@/components/CustomButton";
 import { getSecureAsync } from "@/db/storage";
@@ -28,7 +28,7 @@ export default function SetNewPasswordScreen() {
 
     setNewPasswordMutation.mutate(
       {
-        sessionId: await getSecureAsync("sessionId"),
+        sessionId: await getSecureAsync(storageKey.SESSION_ID),
         password,
       },
       {

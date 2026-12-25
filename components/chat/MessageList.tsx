@@ -9,11 +9,12 @@ import { useLocalSearchParams } from "expo-router";
 import { findNewMessage } from "@/db/message";
 import { useGetMyProfile } from "@/hooks/useProfile";
 import { getKVStore } from "@/db/storage";
+import { storageKey, contentType, roomType } from "@/constants";
 
 type RoomMessage = Omit<Message, "roomId">;
 
 function isBlockEvent(message: RoomMessage) {
-  return message.contentType === "block" || message.contentType === "unblock";
+  return message.contentType === contentType.BLOCK || message.contentType === contentType.UNBLOCK;
 }
 
 // newest first, without a block or unblock that repeats the one before it: reporting someone blocked blocks them again
@@ -34,7 +35,7 @@ export default function MessageList() {
   const { data: roomInfo } = useGetChatRoomInfo(String(roomId));
 
   const isGroup =
-    (roomInfo?.type ?? getKVStore("type" + String(roomId))) === "group";
+    (roomInfo?.type ?? getKVStore(storageKey.ROOM_TYPE_PREFIX + String(roomId))) === roomType.GROUP;
 
   const [liveMessages, setLiveMessages] = useState<RoomMessage[]>([]);
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
@@ -42,9 +43,10 @@ export default function MessageList() {
   const allMessages = useMemo(() => {
     const fetchedMessages = data?.pages?.flat() || [];
     return withoutRepeatedBlocks(
-      [...liveMessages, ...fetchedMessages].filter(
-        (m) => !deletedIds.has(m.id),
-      ),
+      [...liveMessages, ...fetchedMessages]
+        .filter((m) => !deletedIds.has(m.id))
+        // files are saved after they are downloaded, maybe after newer messages
+        .sort((a, b) => (a.id < b.id ? 1 : -1)),
     );
   }, [data?.pages, liveMessages, deletedIds]);
 
@@ -60,7 +62,7 @@ export default function MessageList() {
         contents: JSON.parse(newMessageRaw.contents),
         createdAt: newMessageRaw.created_at,
       };
-      if (newMessage.contentType === "delete") {
+      if (newMessage.contentType === contentType.DELETE) {
         setLiveMessages((prev) =>
           prev.filter((m) => m.id !== newMessage.contents[0]),
         );
@@ -105,11 +107,11 @@ export default function MessageList() {
         const olderMsgFromId = olderMessage.fromId;
         const isDayFirst = currentMsgDate !== olderMsgDate;
         const isFromChange = olderMsgFromId !== item.fromId;
-        const isMyId = item.fromId === (myProfile?.id ?? getKVStore("myId"));
+        const isMyId = item.fromId === (myProfile?.id ?? getKVStore(storageKey.MY_ID));
         const wasEvent =
-          olderMessage.contentType === "participate" ||
-          olderMessage.contentType === "create" ||
-          olderMessage.contentType === "unblock";
+          olderMessage.contentType === contentType.PARTICIPATE ||
+          olderMessage.contentType === contentType.CREATE ||
+          olderMessage.contentType === contentType.UNBLOCK;
         return (
           <MessageItem
             message={item}

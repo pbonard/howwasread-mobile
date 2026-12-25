@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet } from "react-native";
-import { colors } from "@/constants";
+import { colors, contentType } from "@/constants";
 import ChatPreviewItem from "@/components/chat/ChatPreviewItem";
 import { addDatabaseChangeListener, useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
@@ -43,14 +43,14 @@ export default function ChatList() {
           contents: JSON.parse(newMessageRaw.contents),
           createdAt: newMessageRaw.created_at,
         };
-        if (newPreviewItem.contentType === "quit") {
+        if (newPreviewItem.contentType === contentType.QUIT) {
           await quitLive(db, newPreviewItem.roomId);
           setPreview((prev) =>
             prev.filter((item) => item.roomId !== newPreviewItem.roomId),
           );
           return;
         }
-        if (newPreviewItem.contentType === "delete") {
+        if (newPreviewItem.contentType === contentType.DELETE) {
           await deleteMessage(db, newPreviewItem.id);
           await deleteMessage(db, newPreviewItem.contents[0]);
           const previewRaw = await findPreview(db);
@@ -66,10 +66,19 @@ export default function ChatList() {
           return;
         }
         setPreview((prev) => {
+          // files are saved after they are downloaded, maybe after newer messages
+          const current = prev.find(
+            (item) => item.roomId === newPreviewItem.roomId,
+          );
+          if (current && current.id > newPreviewItem.id) {
+            return prev;
+          }
           const filtered = prev.filter(
             (item) => item.roomId !== newPreviewItem.roomId,
           );
-          return [newPreviewItem, ...filtered];
+          return [newPreviewItem, ...filtered].sort((a, b) =>
+            a.id < b.id ? 1 : -1,
+          );
         });
       });
     };

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "@/constants";
+import { colors, storageKey } from "@/constants";
 import { FormProvider, useForm } from "react-hook-form";
 import { useVerifySMSOTP } from "@/hooks/useAuth";
 import { router } from "expo-router";
@@ -24,7 +24,7 @@ export default function SMSOTPScreen() {
 
   const onSubmit = async (formValue: FormValue) => {
     const { otp } = formValue;
-    const verificationId = await getSecureAsync("verificationId");
+    const verificationId = await getSecureAsync(storageKey.VERIFICATION_ID);
     if (!verificationId) {
       console.error("fail to get verification Id");
       Toast.show({
@@ -38,18 +38,18 @@ export default function SMSOTPScreen() {
       {
         otp,
         verificationId,
-        sessionId: (await getSecureAsync("sessionId")) || null,
+        sessionId: (await getSecureAsync(storageKey.SESSION_ID)) || null,
       },
       {
         onSuccess: async (data) => {
           if (data.accessToken) {
             const my = await getMyProfile();
-            setKVStore("myId", my.id);
+            setKVStore(storageKey.MY_ID, my.id);
             if (!my.name) {
               router.replace("/profile/name");
               return;
             }
-            setKVStore("myName", my.name);
+            setKVStore(storageKey.MY_NAME, my.name);
             router.replace("/conversations");
           }
         },

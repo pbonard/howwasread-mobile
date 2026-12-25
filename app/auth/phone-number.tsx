@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors, time } from "@/constants";
+import { colors, time, storageKey } from "@/constants";
 import CountryCodeBox from "@/components/auth/CountryCodeBox";
 import PhoneNumberInput from "@/components/auth/PhoneNumberInput";
 import { FormProvider, useForm } from "react-hook-form";
@@ -21,7 +21,7 @@ interface FormValue {
 }
 
 const canRequestNewSMS = () => {
-  const s = getSecure("timeSmsLastSent");
+  const s = getSecure(storageKey.TIME_SMS_LAST_SENT);
   const t = s ? Number(s) : 0;
   return Date.now() - t > time.TEN_MINUTES;
 };
@@ -73,12 +73,12 @@ export default function PhoneNumberScreen() {
     console.log("execute mutate");
     requestSMSOTPMutation.mutate(
       {
-        sessionId: getSecure("sessionId") || null,
+        sessionId: getSecure(storageKey.SESSION_ID) || null,
         phoneNumber: wholeNumber,
       },
       {
         onSuccess: async () => {
-          await setSecure("timeSmsLastSent", String(Date.now()));
+          await setSecure(storageKey.TIME_SMS_LAST_SENT, String(Date.now()));
           router.push("/auth/otp/sms");
         },
       },

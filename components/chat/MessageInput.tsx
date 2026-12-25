@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import InputField from "@/components/InputField";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "@/constants";
+import { colors, contentType } from "@/constants";
 import { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import {
@@ -34,16 +34,16 @@ export default function MessageInput() {
   const [textContent, setTextContent] = useState("");
   const [isVoice, setIsVoice] = useState(false);
 
-  const handleSendMessage = (contentType: string, contents: string[]) => {
+  const handleSendMessage = (type: string, contents: string[]) => {
     const message = {
       toIdType: String(roomInfo?.type),
       toId: String(roomId),
-      contentType: contentType,
+      contentType: type,
       contents: contents,
     };
     console.log(message);
 
-    if (contentType === "text") {
+    if (type === contentType.TEXT) {
       setTextContent("");
     }
 
@@ -82,7 +82,7 @@ export default function MessageInput() {
     if (videoAssets.length > 0) {
       uploadTasks.push(
         handleFileMessage(
-          "video",
+          contentType.VIDEO,
           videoAssets[0].mimeType ?? "video/mp4",
           videoAssets.map((asset) => {
             return asset.uri;
@@ -93,7 +93,7 @@ export default function MessageInput() {
     if (imageAssets.length > 0) {
       uploadTasks.push(
         handleFileMessage(
-          "image",
+          contentType.IMAGE,
           imageAssets[0].mimeType ?? "image/jpg",
           imageAssets.map((asset) => {
             return asset.uri;
@@ -145,7 +145,7 @@ export default function MessageInput() {
 
   const handleSubmit = () => {
     if (textContent.trim() && !sendMessageMutation.isPending) {
-      handleSendMessage("text", [textContent]);
+      handleSendMessage(contentType.TEXT, [textContent]);
     }
   };
 
@@ -179,7 +179,7 @@ export default function MessageInput() {
             textContent.trim() ? (
               <Pressable
                 style={styles.buttonContainer}
-                onPress={() => handleSendMessage("text", [textContent])}
+                onPress={() => handleSendMessage(contentType.TEXT, [textContent])}
                 disabled={sendMessageMutation.isPending}
               >
                 <Ionicons name="send-sharp" size={20} color={colors.WHITE} />
