@@ -1,6 +1,11 @@
-import { deleteSecure, setSecure } from "@/db/storage";
+import { deleteSecure, removeKVStore, setSecure } from "@/db/storage";
 import { storageKey } from "@/constants";
-import { useMutation } from "@tanstack/react-query";
+import { deleteAllMessages } from "@/db/message";
+import { leaveMls } from "@/lib/mls/device";
+import { withMls } from "@/lib/mls/queue";
+import { closeMessagingSocket } from "@/lib/messaging";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSQLiteContext } from "expo-sqlite";
 import { AxiosError } from "axios";
 import Toast from "react-native-toast-message";
 import {
@@ -152,9 +157,31 @@ export function useSignInWithApple() {
   });
 }
 
+function useForgetSession() {
+  const db = useSQLiteContext();
+  const queryClient = useQueryClient();
+  return async () => {
+    // First, so that nothing still running saves a message after the delete.
+    closeMessagingSocket();
+    removeKVStore(storageKey.MY_ID);
+    removeKVStore(storageKey.MY_NAME);
+    removeKVStore(storageKey.RECENT_MESSAGE_ID);
+    queryClient.clear();
+    await deleteAllMessages(db);
+    await deleteSecure(storageKey.ACCESS_TOKEN);
+  };
+}
+
 export function useLogout() {
+  const forgetSession = useForgetSession();
   return useMutation({
-    mutationFn: logout,
+    mutationFn: async () => {
+      await withMls(async () => {
+        await leaveMls();
+        await logout();
+        await forgetSession();
+      });
+    },
     onError: (error: AxiosError) => {
       Toast.show({
         type: "error",
@@ -165,14 +192,20 @@ export function useLogout() {
 }
 
 export function useDeleteAccount() {
+  const forgetSession = useForgetSession();
   return useMutation({
-    mutationFn: deleteAccount,
-    onSuccess: async () => {
+    mutationFn: async () => {
+      await withMls(async () => {
+        await leaveMls();
+        await deleteAccount();
+        await forgetSession();
+      });
+    },
+    onSuccess: () => {
       Toast.show({
         type: "success",
         text1: `Bye, see you.`,
       });
-      await deleteSecure(storageKey.ACCESS_TOKEN);
     },
     onError: (error: AxiosError) => {
       Toast.show({

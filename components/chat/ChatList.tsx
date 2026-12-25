@@ -66,10 +66,19 @@ export default function ChatList() {
           return;
         }
         setPreview((prev) => {
+          // files are saved after they are downloaded, maybe after newer messages
+          const current = prev.find(
+            (item) => item.roomId === newPreviewItem.roomId,
+          );
+          if (current && current.id > newPreviewItem.id) {
+            return prev;
+          }
           const filtered = prev.filter(
             (item) => item.roomId !== newPreviewItem.roomId,
           );
-          return [newPreviewItem, ...filtered];
+          return [newPreviewItem, ...filtered].sort((a, b) =>
+            a.id < b.id ? 1 : -1,
+          );
         });
       });
     };

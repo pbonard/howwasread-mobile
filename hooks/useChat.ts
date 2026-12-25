@@ -1,17 +1,21 @@
-import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import {
   checkBlock,
   generatePresignedURL,
   getChatParticipants,
-  getChatRoomInfo, reportUser,
+  getChatRoomInfo,
+  reportUser,
   sendMessage,
-} from "@/api/chat";
-import { AxiosError } from "axios";
-import Toast from "react-native-toast-message";
-import { queryKey } from "@/constants";
-import { findMessagesByRoomId } from "@/db/message";
-import { SQLiteDatabase } from "expo-sqlite";
-import { getKVStore } from "@/db/storage";
+} from '@/api/chat';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
+import { queryKey, storageKey, contentType, roomType } from '@/constants';
+import { findMessagesByRoomId } from '@/db/message';
+import { SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
+import { getKVStore } from '@/db/storage';
+import { SendMessagingRequest } from '@/types/chat';
+import { sendMlsMessage } from '@/lib/mls/message';
+import { connectIfClosed } from '@/lib/messaging';
 
 export function useGetInfiniteMessages(db: SQLiteDatabase, roomId: string) {
   return useInfiniteQuery({
@@ -35,13 +39,19 @@ export function useGetChatRoomInfo(roomId: string) {
 }
 
 export function useSendMessage() {
+  const db = useSQLiteContext();
   return useMutation({
-    mutationFn: sendMessage,
+    mutationFn: (body: SendMessagingRequest) => {
+      connectIfClosed();
+      return body.contentType === contentType.TEXT
+        ? sendMlsMessage(db, body)
+        : sendMessage(body);
+    },
     onError: (error: AxiosError) => {
-      console.log(error?.response?.data);
+      console.log(error?.response?.data ?? error);
       Toast.show({
-        type: "error",
-        text1: String(error?.response?.data),
+        type: 'error',
+        text1: String(error?.response?.data ?? error?.message),
       });
     },
   });
@@ -53,7 +63,7 @@ export function useGeneratePresignedURL() {
     onError: (error: AxiosError) => {
       console.log(error?.response?.data);
       Toast.show({
-        type: "error",
+        type: 'error',
         text1: String(error?.response?.data),
       });
     },
@@ -64,7 +74,7 @@ export function useCheckBlock(id: string) {
   return useQuery({
     queryFn: () => checkBlock(id),
     queryKey: [queryKey.CHAT, queryKey.CHECK_BLOCK, id],
-    enabled: getKVStore("type" + id) === "personal",
+    enabled: getKVStore(storageKey.ROOM_TYPE_PREFIX + id) === roomType.PERSONAL,
   });
 }
 
@@ -81,7 +91,7 @@ export function useReportUser() {
     onError: (error: AxiosError) => {
       console.log(error?.response?.data);
       Toast.show({
-        type: "error",
+        type: 'error',
         text1: String(error?.response?.data),
       });
     },

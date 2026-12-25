@@ -43,9 +43,10 @@ export default function MessageList() {
   const allMessages = useMemo(() => {
     const fetchedMessages = data?.pages?.flat() || [];
     return withoutRepeatedBlocks(
-      [...liveMessages, ...fetchedMessages].filter(
-        (m) => !deletedIds.has(m.id),
-      ),
+      [...liveMessages, ...fetchedMessages]
+        .filter((m) => !deletedIds.has(m.id))
+        // files are saved after they are downloaded, maybe after newer messages
+        .sort((a, b) => (a.id < b.id ? 1 : -1)),
     );
   }, [data?.pages, liveMessages, deletedIds]);
 
