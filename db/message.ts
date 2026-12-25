@@ -89,6 +89,17 @@ export async function findNewMessage(db: SQLiteDatabase, rowId: number) {
   );
 }
 
+export async function hasMessage(
+  db: SQLiteDatabase,
+  id: string,
+): Promise<boolean> {
+  const row = await db.getFirstAsync(
+    `SELECT 1 FROM message WHERE id = ?`,
+    uuidParse(id),
+  );
+  return !!row;
+}
+
 export async function saveRecentMessage(
   db: SQLiteDatabase,
   m: MessagingResponse,

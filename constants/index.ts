@@ -68,6 +68,11 @@ export const storageKey = {
   // followed by a room id
   ROOM_TYPE_PREFIX: "type",
   PARTICIPANTS_PREFIX: "participants",
+  // followed by an MLS group id
+  // Set to our client id while an external join may not have reached the server.
+  MLS_JOINING_PREFIX: "mlsJoining",
+  // Our leaf in a group whose local state we dropped while still a member.
+  MLS_LOST_LEAF_PREFIX: "mlsLostLeaf",
 };
 
 export const contentType = {
@@ -75,6 +80,7 @@ export const contentType = {
   IMAGE: "image",
   AUDIO: "audio",
   VIDEO: "video",
+  MLS: "mls",
   QUIT: "quit",
   DELETE: "delete",
   BLOCK: "block",
