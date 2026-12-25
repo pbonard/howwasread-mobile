@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "@/constants";
+import { colors, contentType } from "@/constants";
 import InputField from "@/components/InputField";
 import {
   RecordingOptions,
@@ -102,7 +102,7 @@ export default function VoiceInput({
             style={styles.buttonContainer}
             onPress={async () => {
               if (!audioRecorder.uri) return;
-              await handleFileMessage("audio", "audio/mp4", [
+              await handleFileMessage(contentType.AUDIO, "audio/mp4", [
                 audioRecorder.uri,
               ]);
               setIsVoice(false);

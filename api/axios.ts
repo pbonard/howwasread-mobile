@@ -1,5 +1,6 @@
 import { create } from "axios";
 import { getSecureAsync, setSecure } from "@/db/storage";
+import { storageKey } from "@/constants";
 
 export const axiosInstance = create({
   adapter: "fetch",
@@ -22,7 +23,7 @@ async function refreshAccessToken(): Promise<{ accessToken: string }> {
 }
 
 axiosInstance.interceptors.request.use(async (config) => {
-  const token = await getSecureAsync("accessToken");
+  const token = await getSecureAsync(storageKey.ACCESS_TOKEN);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -44,7 +45,7 @@ axiosInstance.interceptors.response.use(
         originalRequest._retry = true;
         try {
           const { accessToken } = await refreshAccessToken();
-          await setSecure("accessToken", accessToken);
+          await setSecure(storageKey.ACCESS_TOKEN, accessToken);
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
           return axiosInstance(originalRequest);
         } catch (err) {

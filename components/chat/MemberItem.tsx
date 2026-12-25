@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useGetProfile } from "@/hooks/useProfile";
 import { getKVStore } from "@/db/storage";
-import { colors } from "@/constants";
+import { colors, storageKey } from "@/constants";
 import { router } from "expo-router";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 import { useReportUser } from "@/hooks/useChat";
@@ -15,7 +15,7 @@ export default function MemberItem({ id }: { id: string }) {
   const displayName = data?.name || getKVStore(id);
 
   function handleLongPress() {
-    id !== getKVStore("myId") &&
+    id !== getKVStore(storageKey.MY_ID) &&
       showActionSheetWithOptions(
         {
           options: ["Block and Report", "Cancel"],
@@ -64,7 +64,7 @@ export default function MemberItem({ id }: { id: string }) {
         </Text>
       </View>
       <View style={styles.nameRow}>
-        {getKVStore("myId") === id && <Text style={styles.youText}>you</Text>}
+        {getKVStore(storageKey.MY_ID) === id && <Text style={styles.youText}>you</Text>}
         <Text style={styles.nameText}>{displayName}</Text>
       </View>
     </Pressable>

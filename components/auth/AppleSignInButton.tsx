@@ -11,6 +11,7 @@ import { randomUUID } from "expo-crypto";
 import { router } from "expo-router";
 import { getMyProfile } from "@/api/profile";
 import { setKVStore } from "@/db/storage";
+import { storageKey } from "@/constants";
 
 export default function AppleSignInButton() {
   const signInWithAppleMutation = useSignInWithApple();
@@ -37,12 +38,12 @@ export default function AppleSignInButton() {
           }
           if (data.accessToken){
             const my = await getMyProfile()
-            setKVStore("myId", my.id)
+            setKVStore(storageKey.MY_ID, my.id)
             if (!my.name) {
               router.replace("/profile/name")
               return
             }
-            setKVStore("myName", my.name);
+            setKVStore(storageKey.MY_NAME, my.name);
             router.replace("/conversations");
           }
         },

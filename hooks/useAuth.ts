@@ -1,4 +1,5 @@
 import { deleteSecure, setSecure } from "@/db/storage";
+import { storageKey } from "@/constants";
 import { useMutation } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import Toast from "react-native-toast-message";
@@ -21,7 +22,7 @@ export function useSignupWithEmail() {
     mutationFn: signUpWithEmail,
     onSuccess: async (data) => {
       if (data.verificationId) {
-        await setSecure("verificationId", data.verificationId);
+        await setSecure(storageKey.VERIFICATION_ID, data.verificationId);
       }
       console.log("success to save verification Id");
     },
@@ -39,15 +40,15 @@ export function useLoginWithEmail() {
     mutationFn: loginInWithEmail,
     onSuccess: async (data) => {
       if (data.verificationId) {
-        await setSecure("verificationId", data.verificationId);
+        await setSecure(storageKey.VERIFICATION_ID, data.verificationId);
         return;
       }
       if (data.sessionId) {
-        await setSecure("sessionId", data.sessionId);
+        await setSecure(storageKey.SESSION_ID, data.sessionId);
         return;
       }
       if (data.accessToken) {
-        await setSecure("accessToken", data.accessToken);
+        await setSecure(storageKey.ACCESS_TOKEN, data.accessToken);
       }
     },
     onError: (error: AxiosError) => {
@@ -63,7 +64,7 @@ export function useRequestSMSOTP() {
   return useMutation({
     mutationFn: requestSMSOTP,
     onSuccess: async (data) => {
-      await setSecure("verificationId", data.verificationId);
+      await setSecure(storageKey.VERIFICATION_ID, data.verificationId);
       console.log("success to save verificationId");
     },
     onError: (error: AxiosError) => {
@@ -80,7 +81,7 @@ export function useVerifyEmailOTP() {
     mutationFn: verifyEmailOTP,
     onSuccess: async (data) => {
       if (data.sessionId) {
-        await setSecure("sessionId", data?.sessionId);
+        await setSecure(storageKey.SESSION_ID, data?.sessionId);
       }
     },
     onError: (error: AxiosError) => {
@@ -97,7 +98,7 @@ export function useVerifySMSOTP() {
     mutationFn: verifySMSOTP,
     onSuccess: async (data) => {
       if (data.accessToken) {
-        await setSecure("accessToken", data.accessToken);
+        await setSecure(storageKey.ACCESS_TOKEN, data.accessToken);
       }
     },
     onError: (error: AxiosError) => {
@@ -114,11 +115,11 @@ export function useSignInWithGoogle() {
     mutationFn: signInWithGoogle,
     onSuccess: async (data) => {
       if (data.sessionId) {
-        await setSecure("sessionId", data.sessionId);
+        await setSecure(storageKey.SESSION_ID, data.sessionId);
         return;
       }
       if (data.accessToken) {
-        await setSecure("accessToken", data.accessToken);
+        await setSecure(storageKey.ACCESS_TOKEN, data.accessToken);
       }
     },
     onError: (error: AxiosError) => {
@@ -135,11 +136,11 @@ export function useSignInWithApple() {
     mutationFn: signInWithApple,
     onSuccess: async (data) => {
       if (data.sessionId) {
-        await setSecure("sessionId", data.sessionId);
+        await setSecure(storageKey.SESSION_ID, data.sessionId);
         return;
       }
       if (data.accessToken) {
-        await setSecure("accessToken", data.accessToken);
+        await setSecure(storageKey.ACCESS_TOKEN, data.accessToken);
       }
     },
     onError: (error: AxiosError) => {
@@ -171,7 +172,7 @@ export function useDeleteAccount() {
         type: "success",
         text1: `Bye, see you.`,
       });
-      await deleteSecure("accessToken");
+      await deleteSecure(storageKey.ACCESS_TOKEN);
     },
     onError: (error: AxiosError) => {
       Toast.show({
@@ -187,7 +188,7 @@ export function useForgetPassword() {
     mutationFn: forgetPassword,
     onSuccess: async (data) => {
       if (data.verificationId) {
-        await setSecure("verificationId", data.verificationId);
+        await setSecure(storageKey.VERIFICATION_ID, data.verificationId);
       }
       console.log("success to save verification Id");
     },

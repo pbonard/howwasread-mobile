@@ -3,6 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useGetChatParticipants } from "@/hooks/useChat";
 import OfflineConversationDetail from "@/components/conversation/OfflineConversationDetail";
 import { getKVStore, setKVStore } from "@/db/storage";
+import { storageKey } from "@/constants";
 import MemberItem from "@/components/chat/MemberItem";
 import { useEffect } from "react";
 import { z } from "zod";
@@ -22,11 +23,11 @@ export default function ChatRoomDetailScreen() {
     if (!participants) {
       return;
     }
-    setKVStore("participants" + String(roomId), JSON.stringify(participants));
+    setKVStore(storageKey.PARTICIPANTS_PREFIX + String(roomId), JSON.stringify(participants));
   }, [participants, roomId]);
 
   const local = participantSchema.safeParse(
-    JSON.parse(getKVStore("participants" + String(roomId)) || "[]"),
+    JSON.parse(getKVStore(storageKey.PARTICIPANTS_PREFIX + String(roomId)) || "[]"),
   );
   if (!local.success) {
     return null;

@@ -2,7 +2,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Platform, StyleSheet, View } from 'react-native';
 import CustomButton from '@/components/CustomButton';
 import { router, useFocusEffect } from 'expo-router';
-import { colors } from '@/constants';
+import { colors, storageKey } from '@/constants';
 import AppleSignInButton from '@/components/auth/AppleSignInButton';
 import { deleteSecure, setKVStore } from '@/db/storage';
 import {
@@ -18,8 +18,8 @@ const AppIcon = require('@/assets/images/icon_transparent_background.png');
 export default function AuthScreen() {
   const googleSignInMutation = useSignInWithGoogle();
   useFocusEffect(() => {
-    deleteSecure('verificationId');
-    deleteSecure('sessionId');
+    deleteSecure(storageKey.VERIFICATION_ID);
+    deleteSecure(storageKey.SESSION_ID);
   });
 
   const handleGoogleSignInButtonPress = async () => {
@@ -37,12 +37,12 @@ export default function AuthScreen() {
             }
             if (data.accessToken) {
               const my = await getMyProfile();
-              setKVStore('myId', my.id);
+              setKVStore(storageKey.MY_ID, my.id);
               if (!my.name) {
                 router.replace('/profile/name');
                 return;
               }
-              setKVStore('myName', my.name);
+              setKVStore(storageKey.MY_NAME, my.name);
               router.replace('/conversations');
             }
           },

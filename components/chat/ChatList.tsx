@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet } from "react-native";
-import { colors } from "@/constants";
+import { colors, contentType } from "@/constants";
 import ChatPreviewItem from "@/components/chat/ChatPreviewItem";
 import { addDatabaseChangeListener, useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
@@ -43,14 +43,14 @@ export default function ChatList() {
           contents: JSON.parse(newMessageRaw.contents),
           createdAt: newMessageRaw.created_at,
         };
-        if (newPreviewItem.contentType === "quit") {
+        if (newPreviewItem.contentType === contentType.QUIT) {
           await quitLive(db, newPreviewItem.roomId);
           setPreview((prev) =>
             prev.filter((item) => item.roomId !== newPreviewItem.roomId),
           );
           return;
         }
-        if (newPreviewItem.contentType === "delete") {
+        if (newPreviewItem.contentType === contentType.DELETE) {
           await deleteMessage(db, newPreviewItem.id);
           await deleteMessage(db, newPreviewItem.contents[0]);
           const previewRaw = await findPreview(db);

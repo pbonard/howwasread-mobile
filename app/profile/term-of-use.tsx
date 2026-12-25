@@ -9,6 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import CustomButton from "@/components/CustomButton";
 import { router } from "expo-router";
 import { setKVStore } from "@/db/storage";
+import { storageKey } from "@/constants";
 
 interface TermsSection {
   id: string;
@@ -102,7 +103,7 @@ export default function TermsOfUseScreen() {
             terminated at our discretion.
           </Text>
           <CustomButton label="Agree" onPress={() => {
-            setKVStore("didAgree", "1");
+            setKVStore(storageKey.DID_AGREE, "1");
             router.replace("/auth")
           }}/>
         </View>

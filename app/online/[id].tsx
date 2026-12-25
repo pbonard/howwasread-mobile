@@ -5,6 +5,9 @@ import {
   queryKey,
   SEAT_COORDINATES,
   SEAT_FILL_ORDER,
+  storageKey,
+  contentType,
+  roomType,
 } from "@/constants";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -142,9 +145,9 @@ export default function OnlineConversationScreen() {
             case 0:
               sendMessageMutation.mutate(
                 {
-                  toIdType: "personal",
+                  toIdType: roomType.PERSONAL,
                   toId: id,
-                  contentType: "text",
+                  contentType: contentType.TEXT,
                   contents: ["👍"],
                 },
                 {
@@ -186,9 +189,9 @@ export default function OnlineConversationScreen() {
           case 0:
             sendMessageMutation.mutate(
               {
-                toIdType: "personal",
+                toIdType: roomType.PERSONAL,
                 toId: id,
-                contentType: "text",
+                contentType: contentType.TEXT,
                 contents: ["👍"],
               },
               {
@@ -215,7 +218,7 @@ export default function OnlineConversationScreen() {
         undefined,
         {
           headers: {
-            Authorization: `Bearer ${await getSecureAsync("accessToken")}`,
+            Authorization: `Bearer ${await getSecureAsync(storageKey.ACCESS_TOKEN)}`,
           },
         },
       );
@@ -230,10 +233,10 @@ export default function OnlineConversationScreen() {
         audio: true,
         video: false,
       });
-      participantIds.current = [profile?.id ?? getKVStore("myId")];
-      participantNames.current[profile?.id ?? getKVStore("myId")] =
-        profile?.name ?? getKVStore("myName");
-      participantMutes.current[profile?.id ?? getKVStore("myName")] = false;
+      participantIds.current = [profile?.id ?? getKVStore(storageKey.MY_ID)];
+      participantNames.current[profile?.id ?? getKVStore(storageKey.MY_ID)] =
+        profile?.name ?? getKVStore(storageKey.MY_NAME);
+      participantMutes.current[profile?.id ?? getKVStore(storageKey.MY_ID)] = false;
       coordinateSeat();
 
       ws.current.onmessage = async (event) => {
@@ -322,7 +325,7 @@ export default function OnlineConversationScreen() {
               }
             });
 
-            const myId = profile?.id ?? getKVStore("myId");
+            const myId = profile?.id ?? getKVStore(storageKey.MY_ID);
             const shouldICreateOffer = myId > fromId;
 
             if (shouldICreateOffer) {
@@ -345,7 +348,7 @@ export default function OnlineConversationScreen() {
                 toIds: [fromId],
                 signal: {
                   type: "name-offer",
-                  name: profile?.name ?? getKVStore("myName"),
+                  name: profile?.name ?? getKVStore(storageKey.MY_NAME),
                 },
               }),
             );
@@ -377,7 +380,7 @@ export default function OnlineConversationScreen() {
               toIds: [fromId],
               signal: {
                 type: "name-answer",
-                name: profile?.name ?? getKVStore("myName"),
+                name: profile?.name ?? getKVStore(storageKey.MY_NAME),
               },
             }),
           );

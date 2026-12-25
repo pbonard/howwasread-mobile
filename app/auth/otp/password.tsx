@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "@/constants";
+import { colors, storageKey } from "@/constants";
 import { FormProvider, useForm } from "react-hook-form";
 import { useVerifyEmailOTP } from "@/hooks/useAuth";
 import { router } from "expo-router";
@@ -24,7 +24,7 @@ export default function PasswordOTPScreen() {
 
   const onSubmit = async (formValue: FormValue) => {
     const { otp } = formValue;
-    const verificationId = await getSecureAsync("verificationId");
+    const verificationId = await getSecureAsync(storageKey.VERIFICATION_ID);
     if (!verificationId) {
       console.error("fail to get verification Id");
       Toast.show({

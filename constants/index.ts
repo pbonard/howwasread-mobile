@@ -55,6 +55,39 @@ export const queryKey = {
   GET_TURN: "getTurn"
 };
 
+export const storageKey = {
+  MY_ID: "myId",
+  MY_NAME: "myName",
+  RECENT_MESSAGE_ID: "recentMessageId",
+  DID_AGREE: "didAgree",
+  ACCESS_TOKEN: "accessToken",
+  SESSION_ID: "sessionId",
+  VERIFICATION_ID: "verificationId",
+  DEVICE_ID: "deviceId",
+  TIME_SMS_LAST_SENT: "timeSmsLastSent",
+  // followed by a room id
+  ROOM_TYPE_PREFIX: "type",
+  PARTICIPANTS_PREFIX: "participants",
+};
+
+export const contentType = {
+  TEXT: "text",
+  IMAGE: "image",
+  AUDIO: "audio",
+  VIDEO: "video",
+  QUIT: "quit",
+  DELETE: "delete",
+  BLOCK: "block",
+  UNBLOCK: "unblock",
+  PARTICIPATE: "participate",
+  CREATE: "create",
+};
+
+export const roomType = {
+  PERSONAL: "personal",
+  GROUP: "group",
+};
+
 export const time = {
   TEN_MINUTES: 10 * 60 * 1000,
 };

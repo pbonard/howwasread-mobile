@@ -6,6 +6,7 @@ import { File, Paths } from "expo-file-system";
 import { fetch } from "expo/fetch";
 import { getSignedURL } from "@/api/chat";
 import { setKVStore } from "@/db/storage";
+import { contentType } from "@/constants";
 
 export async function initDB(db: SQLiteDatabase) {
   console.log("init db");
@@ -138,7 +139,7 @@ export async function downloadFiles(m: MessagingResponse) {
   ).map((obj) => obj.url);
   const responses = await Promise.all(urls.map((url) => fetch(url)));
   const srcs = m.contents.map((content) => {
-    if (m.contentType === "audio" || m.contentType === "video") {
+    if (m.contentType === contentType.AUDIO || m.contentType === contentType.VIDEO) {
       return new File(Paths.document, `${content}.mp4`);
     }
     return new File(Paths.document, content);
